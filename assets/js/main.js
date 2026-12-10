@@ -1,0 +1,93 @@
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Phone menu
+  var btn = document.querySelector('.menu-btn'), nav = document.querySelector('.nav');
+  if (btn && nav) btn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  // Home: photo parallax, signature drift, soft sparkle trail
+  var hero = document.querySelector('.hero');
+  if (hero && !reduce && matchMedia('(pointer: fine)').matches) {
+    var photo = hero.querySelector('.hero-photo'), sig = hero.querySelector('.sig');
+    var dots = [], ticking = false, last = null;
+    for (var i = 0; i < 12; i++) {
+      var d = document.createElement('div');
+      d.className = 'trail-dot';
+      var s = 7 - i * 0.45;
+      d.style.width = d.style.height = s + 'px';
+      d.style.opacity = 0;
+      document.body.appendChild(d);
+      dots.push({ el: d, x: -99, y: -99 });
+    }
+    document.addEventListener('mousemove', function (e) {
+      last = e;
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var nx = last.clientX / innerWidth - 0.5, ny = last.clientY / innerHeight - 0.5;
+        if (photo) photo.style.transform = 'translate(' + (nx * -26) + 'px,' + (ny * -18) + 'px)';
+        if (sig) sig.style.transform = 'translate(' + (nx * 14) + 'px,' + (ny * 10) + 'px)';
+        for (var j = dots.length - 1; j > 0; j--) { dots[j].x = dots[j - 1].x; dots[j].y = dots[j - 1].y; }
+        dots[0].x = last.clientX; dots[0].y = last.clientY;
+        dots.forEach(function (p, k) {
+          p.el.style.left = (p.x - 3) + 'px';
+          p.el.style.top = (p.y - 3) + 'px';
+          p.el.style.opacity = (0.7 - k * 0.055).toFixed(2);
+        });
+      });
+    });
+    document.addEventListener('mouseleave', function () { dots.forEach(function (p) { p.el.style.opacity = 0; }); });
+  }
+
+  // Shared modal: photo lightbox + big YouTube player
+  var modal = document.querySelector('.modal');
+  if (!modal) return;
+  var stage = modal.querySelector('.stage'), prev = modal.querySelector('.prev'), next = modal.querySelector('.next');
+  var items = [], idx = 0, lastFocus = null;
+
+  function open(html) {
+    lastFocus = document.activeElement;
+    stage.innerHTML = html;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.close').focus();
+  }
+  function close() {
+    modal.hidden = true;
+    stage.innerHTML = '';
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function showPhoto(i) {
+    idx = (i + items.length) % items.length;
+    var b = items[idx];
+    open('<img src="' + esc(b.dataset.full) + '" alt="' + esc(b.dataset.label) + '"><div class="meta"><span>' + esc(b.dataset.label) + '</span><span>' + (idx + 1) + ' / ' + items.length + '</span></div>');
+    prev.hidden = next.hidden = false;
+  }
+
+  items = Array.prototype.slice.call(document.querySelectorAll('[data-full]'));
+  items.forEach(function (b, i) { b.addEventListener('click', function () { showPhoto(i); }); });
+
+  document.querySelectorAll('[data-yt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      open('<iframe src="https://www.youtube-nocookie.com/embed/' + esc(b.dataset.yt) + '?autoplay=1&rel=0" title="' + esc(b.dataset.label || 'Video') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><div class="meta"><span>' + esc(b.dataset.label || '') + '</span></div>');
+      prev.hidden = next.hidden = true;
+    });
+  });
+
+  modal.querySelector('.close').addEventListener('click', close);
+  prev.addEventListener('click', function () { showPhoto(idx - 1); });
+  next.addEventListener('click', function () { showPhoto(idx + 1); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') close();
+    if (!prev.hidden && e.key === 'ArrowLeft') showPhoto(idx - 1);
+    if (!next.hidden && e.key === 'ArrowRight') showPhoto(idx + 1);
+  });
+})();
