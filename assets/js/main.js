@@ -106,6 +106,12 @@
     location.href = 'mailto:' + tf.dataset.to + '?cc=' + encodeURIComponent(tf.dataset.cc) + '&subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 
+  // H&R: tap or Enter flips a headshot
+  document.querySelectorAll('.flip').forEach(function (f) {
+    f.addEventListener('click', function (e) { if (e.target.closest('a')) return; f.classList.toggle('flipped'); });
+    f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f.classList.toggle('flipped'); } });
+  });
+
   // Filters (Watch + Portfolio)
   document.querySelectorAll('.filters').forEach(function (bar) {
     bar.addEventListener('click', function (e) {
@@ -113,7 +119,7 @@
       if (!b) return;
       var f = b.dataset.filter;
       bar.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      document.querySelectorAll('.vgroup, .gallery [data-cat]').forEach(function (el) { el.hidden = !(f === 'all' || el.dataset.cat === f); });
+      document.querySelectorAll('.vgroup, .gallery [data-cat], .posters [data-cat]').forEach(function (el) { el.hidden = !(f === 'all' || el.dataset.cat === f); });
     });
   });
 
@@ -121,7 +127,7 @@
   var modal = document.querySelector('.modal');
   if (!modal) return;
   var stage = modal.querySelector('.stage'), prev = modal.querySelector('.prev'), next = modal.querySelector('.next');
-  var items = [], idx = 0, lastFocus = null;
+  var idx = 0, lastFocus = null;
 
   function open(html) {
     lastFocus = document.activeElement;
@@ -137,19 +143,59 @@
     if (lastFocus) lastFocus.focus();
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function showPhoto(i) {
-    items = Array.prototype.slice.call(document.querySelectorAll('[data-full]')).filter(function (b) { return !b.hidden; });
-    idx = (i + items.length) % items.length;
-    var b = items[idx];
-    open('<img src="' + esc(b.dataset.full) + '" alt="' + esc(b.dataset.label) + '"><div class="meta"><span>' + esc(b.dataset.label) + '</span><span>' + (idx + 1) + ' / ' + items.length + '</span></div>');
-    prev.hidden = next.hidden = false;
+  var list = [];
+  function render() {
+    var it = list[idx];
+    open('<img src="' + esc(it.src) + '" alt="' + esc(it.label) + '"><div class="meta"><span>' + esc(it.label) + '</span><span>' + (idx + 1) + ' / ' + list.length + '</span></div>');
+    prev.hidden = next.hidden = list.length < 2;
   }
+  function showPhoto(i) { idx = (i + list.length) % list.length; render(); }
 
-  items = Array.prototype.slice.call(document.querySelectorAll('[data-full]'));
-  items.forEach(function (b) { b.addEventListener('click', function () {
-    var vis = items.filter(function (x) { return !x.hidden; });
-    showPhoto(vis.indexOf(b));
-  }); });
+  // Single photos: cycle through the visible photos in the same container
+  Array.prototype.slice.call(document.querySelectorAll('[data-full]')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var box = b.parentElement;
+      var vis = Array.prototype.slice.call(box.querySelectorAll('[data-full]')).filter(function (x) { return !x.hidden; });
+      list = vis.map(function (x) { return { src: x.dataset.full, label: x.dataset.label || '' }; });
+      showPhoto(vis.indexOf(b));
+    });
+  });
+  // Show posters: open that show's photos
+  document.querySelectorAll('[data-photos]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      try { list = JSON.parse(b.dataset.photos); } catch (e) { list = []; }
+      if (list.length) showPhoto(0);
+    });
+  });
+
+  // Watch: silent hover previews (mouse only)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.play-card').forEach(function (c) {
+      var t = null, pv = null;
+      var live = document.createElement('span'); live.className = 'live'; live.textContent = 'PREVIEW'; c.appendChild(live);
+      c.addEventListener('mouseenter', function () {
+        t = setTimeout(function () {
+          if (c.dataset.yt) {
+            pv = document.createElement('iframe');
+            pv.src = 'https://www.youtube-nocookie.com/embed/' + c.dataset.yt + '?autoplay=1&mute=1&controls=0&start=25&loop=1&playlist=' + c.dataset.yt + '&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1';
+            pv.allow = 'autoplay; encrypted-media'; pv.tabIndex = -1; pv.title = 'Preview';
+          } else if (c.dataset.video) {
+            pv = document.createElement('video');
+            pv.src = c.dataset.video; pv.muted = true; pv.loop = true; pv.playsInline = true; pv.autoplay = true;
+          } else return;
+          pv.className = 'pv'; pv.setAttribute('aria-hidden', 'true');
+          c.insertBefore(pv, c.querySelector('.play-icon'));
+          c.classList.add('previewing');
+          setTimeout(function () { if (pv) pv.classList.add('on'); }, pv.tagName === 'IFRAME' ? 900 : 150);
+        }, 350);
+      });
+      c.addEventListener('mouseleave', function () {
+        clearTimeout(t); c.classList.remove('previewing');
+        if (pv) { pv.remove(); pv = null; }
+      });
+      c.addEventListener('click', function () { if (pv) { pv.remove(); pv = null; } c.classList.remove('previewing'); });
+    });
+  }
 
   document.querySelectorAll('[data-yt]').forEach(function (b) {
     b.addEventListener('click', function () {
