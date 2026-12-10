@@ -103,7 +103,7 @@
     var body = 'Hi Daniel,\n\nWe would love a self-tape from Sophia Grace Franco.\n\n' +
       'From: ' + g('name') + (g('office') ? ', ' + g('office') : '') + '\n' +
       'Project: ' + g('project') + '\nRole: ' + g('role') + '\nDue: ' + g('due') + '\n\n' + g('notes') + '\n';
-    location.href = 'mailto:' + tf.dataset.to + '?cc=' + encodeURIComponent(tf.dataset.cc) + '&subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    location.href = 'mailto:' + tf.dataset.to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 
   // H&R: tap or Enter flips a headshot
