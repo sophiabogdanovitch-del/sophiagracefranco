@@ -43,6 +43,17 @@
     document.addEventListener('mouseleave', function () { dots.forEach(function (p) { p.el.style.opacity = 0; }); });
   }
 
+  // Filters (Watch + Portfolio)
+  document.querySelectorAll('.filters').forEach(function (bar) {
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-filter]');
+      if (!b) return;
+      var f = b.dataset.filter;
+      bar.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.vgroup, .gallery [data-cat]').forEach(function (el) { el.hidden = !(f === 'all' || el.dataset.cat === f); });
+    });
+  });
+
   // Shared modal: photo lightbox + big YouTube player
   var modal = document.querySelector('.modal');
   if (!modal) return;
@@ -64,6 +75,7 @@
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function showPhoto(i) {
+    items = Array.prototype.slice.call(document.querySelectorAll('[data-full]')).filter(function (b) { return !b.hidden; });
     idx = (i + items.length) % items.length;
     var b = items[idx];
     open('<img src="' + esc(b.dataset.full) + '" alt="' + esc(b.dataset.label) + '"><div class="meta"><span>' + esc(b.dataset.label) + '</span><span>' + (idx + 1) + ' / ' + items.length + '</span></div>');
@@ -71,7 +83,10 @@
   }
 
   items = Array.prototype.slice.call(document.querySelectorAll('[data-full]'));
-  items.forEach(function (b, i) { b.addEventListener('click', function () { showPhoto(i); }); });
+  items.forEach(function (b) { b.addEventListener('click', function () {
+    var vis = items.filter(function (x) { return !x.hidden; });
+    showPhoto(vis.indexOf(b));
+  }); });
 
   document.querySelectorAll('[data-yt]').forEach(function (b) {
     b.addEventListener('click', function () {

@@ -174,3 +174,8 @@ section{padding:64px var(--pad)}
 .facts dt{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding-top:3px}
 .facts dd{margin:0;font-size:15px;color:var(--soft)}
 .hr-grid figcaption a{color:var(--gold)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
+.filters button{font-family:var(--mono);font-size:12px;letter-spacing:.14em;background:none;color:var(--dim);border:1px solid var(--line);padding:10px 16px;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.filters button:hover{color:var(--paper);border-color:var(--paper)}
+.filters button.on{background:var(--gold);border-color:var(--gold);color:var(--velvet)}
+.vgroup[hidden],.gallery button[hidden]{display:none}
