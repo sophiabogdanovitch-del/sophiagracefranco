@@ -112,6 +112,40 @@
     f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f.classList.toggle('flipped'); } });
   });
 
+  // About: 3D fourth-wall stage (scroll raises curtain + dollies in; mouse moves the camera)
+  var st = document.getElementById('stage3d');
+  if (st) {
+    var lines = st.querySelectorAll('.s3-lines p');
+    var tx = 0, ty = 0, raf = null;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var upd = function () {
+      raf = null;
+      var r = st.getBoundingClientRect(), span = st.offsetHeight - innerHeight;
+      var p = Math.min(1, Math.max(0, -r.top / span));
+      var open = Math.min(1, p / 0.3), dolly = Math.max(0, (p - 0.3) / 0.7), cut = Math.max(0, Math.min(1, (p - 0.74) / 0.12));
+      st.style.setProperty('--open', open.toFixed(3));
+      st.style.setProperty('--dolly', (dolly * 0.62).toFixed(3));
+      st.style.setProperty('--cut', cut.toFixed(3));
+      lines.forEach(function (l) { l.classList.toggle('on', p >= +l.dataset.a && p < +l.dataset.b); });
+    };
+    var req = function () { if (!raf) raf = requestAnimationFrame(upd); };
+    addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); upd();
+    if (!still) {
+      st.addEventListener('pointermove', function (e) {
+        var x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+        st.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
+        st.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+        st.style.setProperty('--mx', (50 + x * 70).toFixed(1) + '%');
+        st.style.setProperty('--my', (40 + y * 50).toFixed(1) + '%');
+      });
+      // phones: gentle sway so it still feels alive
+      if (!window.matchMedia('(pointer: fine)').matches) {
+        var t0 = performance.now();
+        (function sway(t) { var k = (t - t0) / 1000; st.style.setProperty('--ry', (Math.sin(k * .6) * 4).toFixed(2) + 'deg'); st.style.setProperty('--mx', (50 + Math.sin(k * .6) * 25).toFixed(1) + '%'); requestAnimationFrame(sway); })(t0);
+      }
+    }
+  }
+
   // Filters (Watch + Portfolio)
   document.querySelectorAll('.filters').forEach(function (bar) {
     bar.addEventListener('click', function (e) {

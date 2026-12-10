@@ -360,3 +360,35 @@ section{padding:64px var(--pad)}
 @media (max-width:900px){.flip-in{height:560px}}
 @media (max-width:640px){.flip-in{height:500px}.flip .back dl{font-size:15px;gap:10px 16px}}
 .note{justify-self:center;width:min(240px,100%);min-height:200px;display:grid;place-items:center}
+
+/* ===== About: 3D fourth-wall stage ===== */
+.stage3d{position:relative;height:340vh;margin-top:-1px;--open:0;--dolly:0;--rx:0deg;--ry:0deg;--mx:50%;--my:40%;--cut:0}
+.s3-sticky{position:sticky;top:0;height:100vh;overflow:hidden;perspective:900px;perspective-origin:50% 45%;background:#0b0708}
+.s3-scene{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--dolly)*520px)) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out}
+.s3-wall{position:absolute;left:-20%;right:-20%;top:-10%;bottom:20%;transform:translateZ(-420px);
+  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,228,180,.30) 0,rgba(255,228,180,.08) 16%,transparent 34%),linear-gradient(180deg,#1b1013,#0b0708)}
+.s3-floor{position:absolute;left:-40%;right:-40%;bottom:-36%;height:90%;transform-origin:50% 100%;transform:translateZ(-60px) rotateX(78deg);
+  background:radial-gradient(ellipse at var(--mx) 30%,rgba(255,228,180,.25),transparent 45%),repeating-linear-gradient(90deg,#2a1a12 0 46px,#22140e 46px 92px)}
+.s3-actor{position:absolute;left:50%;top:50%;width:clamp(200px,24vw,340px);aspect-ratio:4/5;margin:0;transform:translate(-50%,-55%) translateZ(-260px) rotateY(calc(var(--ry)*-2.2)) rotateX(calc(var(--rx)*-2.2)) scale(calc(1 + var(--cut)*.35));
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 10px #f4ece4;transition:transform .25s ease-out}
+.s3-actor img{width:100%;height:100%;object-fit:cover;object-position:center 15%;filter:brightness(calc(.55 + var(--open)*.45))}
+.s3-lines{position:absolute;left:50%;bottom:9%;width:min(820px,90vw);transform:translateX(-50%) translateZ(40px);text-align:center;pointer-events:none}
+.s3-lines p{position:absolute;left:0;right:0;bottom:0;margin:0;font-family:var(--display);font-size:clamp(26px,3.6vw,50px);line-height:1.1;color:var(--paper);text-shadow:0 2px 20px rgba(0,0,0,.9);opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.s3-lines p.on{opacity:1;transform:none}
+.s3-curtain{position:absolute;top:-10%;bottom:-10%;width:56%;transform:translateZ(60px);
+  background:repeating-linear-gradient(90deg,#5c0f17 0 18px,#7d1622 18px 34px,#4a0b12 34px 52px,#6d131d 52px 70px);box-shadow:inset 0 -60px 80px rgba(0,0,0,.5),0 0 60px rgba(0,0,0,.7);transition:transform .2s linear}
+.s3-curtain.l{left:-4%;transform:translateZ(60px) translateX(calc(var(--open)*-100%)) skewY(calc(var(--open)*-4deg))}
+.s3-curtain.r{right:-4%;transform:translateZ(60px) translateX(calc(var(--open)*100%)) skewY(calc(var(--open)*4deg))}
+.s3-valance{position:absolute;left:-10%;right:-10%;top:-6%;height:15%;transform:translateZ(80px);background:repeating-linear-gradient(90deg,#6d131d 0 30px,#4a0b12 30px 60px);border-bottom:6px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.s3-foot{position:absolute;left:5%;right:5%;bottom:3%;height:10px;transform:translateZ(90px);background:radial-gradient(circle,#ffe2a8 0 3px,transparent 4px) 0 0/48px 10px;filter:drop-shadow(0 0 8px #ffd27a);opacity:calc(.4 + var(--open)*.6)}
+.s3-frame{position:absolute;inset:0;pointer-events:none;opacity:var(--cut);border-top:9vh solid #000;border-bottom:9vh solid #000;transition:opacity .3s}
+.s3-frame .rec{position:absolute;top:calc(2vh);left:24px;font:800 13px var(--body);letter-spacing:.14em;color:#ff4d4d;animation:blink 1.2s steps(2) infinite}
+.s3-frame .slate{position:absolute;bottom:calc(2vh);right:24px;font:700 11px var(--body);letter-spacing:.16em;color:var(--dim)}
+.s3-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:700 11px var(--body);letter-spacing:.18em;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:calc(1 - var(--open)*4);z-index:5}
+.s3-hint i{font-style:normal;font-size:18px;animation:bob 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes bob{50%{transform:translateY(6px)}}
+@media (max-width:640px){.stage3d{height:300vh}.s3-actor{width:58vw}.s3-lines{bottom:14%}}
+@media (prefers-reduced-motion:reduce){.s3-scene,.s3-actor{transition:none}}
+.s3-lines{transform:translateX(-50%);bottom:calc(10% + var(--cut)*8vh);z-index:6}
+@media (max-width:640px){.s3-lines{bottom:calc(16% + var(--cut)*6vh)}.s3-lines p{font-size:28px}}
