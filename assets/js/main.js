@@ -146,6 +146,13 @@
     }
   }
 
+  // About chapter graphics animate when scrolled into view
+  var chs = document.querySelectorAll('.ch-art');
+  if (chs.length && 'IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); cio.unobserve(e.target); } }); }, { threshold: 0.35 });
+    chs.forEach(function (c) { cio.observe(c); });
+  } else chs.forEach(function (c) { c.classList.add('in'); });
+
   // Filters (Watch + Portfolio)
   document.querySelectorAll('.filters').forEach(function (bar) {
     bar.addEventListener('click', function (e) {
