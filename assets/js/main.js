@@ -158,6 +158,13 @@
     });
   });
 
+  document.querySelectorAll('[data-video]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      open('<video src="' + esc(b.dataset.video) + '" controls autoplay playsinline style="width:100%;max-height:78vh;background:#000"></video><div class="meta"><span>' + esc(b.dataset.label || '') + '</span></div>');
+      prev.hidden = next.hidden = true;
+    });
+  });
+
   modal.querySelector('.close').addEventListener('click', close);
   prev.addEventListener('click', function () { showPhoto(idx - 1); });
   next.addEventListener('click', function () { showPhoto(idx + 1); });
