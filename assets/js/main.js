@@ -1,4 +1,5 @@
 (function () {
+  document.documentElement.classList.add('js');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Phone menu
@@ -42,6 +43,40 @@
     });
     document.addEventListener('mouseleave', function () { dots.forEach(function (p) { p.el.style.opacity = 0; }); });
   }
+
+  // About: 3D ring of moments (auto-spins, drag to spin)
+  var ring = document.getElementById('ring');
+  if (ring) {
+    var angle = 0, vel = reduce ? 0 : 0.12, dragging = false, lastX = 0, stage = ring.parentElement;
+    function frame() {
+      if (!dragging) { angle += vel; vel += ((reduce ? 0 : 0.12) - vel) * 0.02; }
+      ring.style.transform = 'rotateX(-6deg) rotateY(' + angle + 'deg)';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    stage.addEventListener('pointerdown', function (e) { dragging = true; lastX = e.clientX; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener('pointermove', function (e) { if (!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; angle += dx * 0.35; vel = dx * 0.35; });
+    ['pointerup', 'pointercancel'].forEach(function (t) { stage.addEventListener(t, function () { dragging = false; }); });
+  }
+
+  // About: timeline eras rise in as you scroll
+  var eras = document.querySelectorAll('.era');
+  if (eras.length && 'IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.remove('pre'); io.unobserve(en.target); } }); }, { threshold: 0.15 });
+    eras.forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('pre'); io.observe(el); } });
+  }
+
+  // Self-tape request: builds an email to her manager
+  var tf = document.getElementById('tape-form');
+  if (tf) tf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = new FormData(tf), g = function (k) { return (d.get(k) || '').toString().trim(); };
+    var subject = 'Self-tape request for Sophia Grace Franco: ' + g('project') + (g('role') ? ' (' + g('role') + ')' : '');
+    var body = 'Hi Daniel,\n\nWe would love a self-tape from Sophia Grace Franco.\n\n' +
+      'From: ' + g('name') + (g('office') ? ', ' + g('office') : '') + '\n' +
+      'Project: ' + g('project') + '\nRole: ' + g('role') + '\nDue: ' + g('due') + '\n\n' + g('notes') + '\n';
+    location.href = 'mailto:' + tf.dataset.to + '?cc=' + encodeURIComponent(tf.dataset.cc) + '&subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
 
   // Filters (Watch + Portfolio)
   document.querySelectorAll('.filters').forEach(function (bar) {
