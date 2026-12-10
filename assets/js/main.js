@@ -66,6 +66,34 @@
     eras.forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('pre'); io.observe(el); } });
   }
 
+  // About: count-up stats, light up the keys, draw the map when they scroll into view
+  function onView(el, fn) {
+    if (!el) return;
+    if (!('IntersectionObserver' in window) || reduce) { fn(); return; }
+    var o = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { fn(); o.disconnect(); } }, { threshold: 0.3 });
+    o.observe(el);
+  }
+  document.querySelectorAll('[data-count]').forEach(function (el) {
+    var n = +el.dataset.count, suf = el.dataset.suffix || '';
+    if (!reduce) el.textContent = '0' + suf;
+    onView(el, function () {
+      var t0 = null;
+      function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); }
+      requestAnimationFrame(step);
+    });
+  });
+  var keys = document.querySelector('.keys'); onView(keys, function () { keys.classList.add('lit'); });
+  var jmap = document.querySelector('.jmap'); onView(jmap, function () { jmap.classList.add('in'); });
+
+  // About: screen / stage toggle
+  var tw = document.querySelector('.tw');
+  if (tw) tw.querySelectorAll('.tw-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tw.dataset.mode = b.dataset.mode;
+      tw.querySelectorAll('.tw-toggle button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    });
+  });
+
   // Self-tape request: builds an email to her manager
   var tf = document.getElementById('tape-form');
   if (tf) tf.addEventListener('submit', function (e) {
